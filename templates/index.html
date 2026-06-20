@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Radar</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-square-poll-horizontal"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="sub-brand">Release Radar</span>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div id="connection-status" class="status-badge connected">
+                    <span class="status-dot"></span>
+                    <span class="status-label">Live Feed Connected</span>
+                </div>
+                
+                <button id="btn-refresh" class="btn-refresh" title="Refresh Release Notes">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Workspace -->
+        <main class="app-main">
+            
+            <!-- Sidebar Panel: Controls, Stats & Filters -->
+            <aside class="app-sidebar">
+                <!-- Search Section -->
+                <div class="sidebar-card search-card">
+                    <h3>Search Updates</h3>
+                    <div class="search-input-wrapper">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="search-input" placeholder="Type keyword to filter...">
+                    </div>
+                </div>
+                
+                <!-- Category Filter Section -->
+                <div class="sidebar-card filter-card">
+                    <h3>Filter by Type</h3>
+                    <div class="filter-options">
+                        <button class="filter-btn active" data-type="all">
+                            <span class="color-dot all"></span>
+                            <span class="label">All Updates</span>
+                            <span class="count" id="count-all">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="Feature">
+                            <span class="color-dot feature"></span>
+                            <span class="label">Features</span>
+                            <span class="count" id="count-feature">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="Announcement">
+                            <span class="color-dot announcement"></span>
+                            <span class="label">Announcements</span>
+                            <span class="count" id="count-announcement">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="Issue">
+                            <span class="color-dot issue"></span>
+                            <span class="label">Issues</span>
+                            <span class="count" id="count-issue">0</span>
+                        </button>
+                        <button class="filter-btn" data-type="Deprecation">
+                            <span class="color-dot deprecation"></span>
+                            <span class="label">Deprecations</span>
+                            <span class="count" id="count-deprecation">0</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats Info -->
+                <div class="sidebar-card stats-card">
+                    <h3>Insights</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-val" id="stat-days">0</span>
+                            <span class="stat-lbl">Active Days</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-val" id="stat-avg">0</span>
+                            <span class="stat-lbl">Updates / Day</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            
+            <!-- Notes Feed Stream -->
+            <section class="feed-section">
+                <!-- Feed Top Bar -->
+                <div class="feed-header-bar">
+                    <h2 class="section-title">Release Changelog</h2>
+                    <div class="feed-subtitle" id="feed-last-updated">Updating...</div>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-illustration">
+                        <i class="fa-solid fa-radar fa-beat-fade"></i>
+                    </div>
+                    <h4>No releases match your search</h4>
+                    <p>Try modifying your search query or changing selected filters.</p>
+                </div>
+                
+                <!-- Loading State Skeletons -->
+                <div id="loading-state" class="loading-state">
+                    <div class="skeleton-date-group">
+                        <div class="skeleton-date-title"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                    <div class="skeleton-date-group">
+                        <div class="skeleton-date-title"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                </div>
+                
+                <!-- Feed Stream Content -->
+                <div id="feed-stream" class="feed-stream hidden">
+                    <!-- Dynamic Javascript Content -->
+                </div>
+            </section>
+            
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Radar &copy; 2026 • Powered by Flask & Google Cloud RSS</p>
+        </footer>
+        
+    </div>
+    
+    <!-- Custom Tweet Composer Modal (Sleek Drawer/Modal Overlay) -->
+    <div id="tweet-modal" class="modal-overlay">
+        <div class="modal-container">
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Draft Tweet</span>
+                </div>
+                <button id="modal-close" class="modal-close-btn" title="Close">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="modal-body">
+                <!-- Mini card representing source update -->
+                <div class="source-update-preview">
+                    <div class="preview-header">
+                        <span id="preview-badge" class="badge">Feature</span>
+                        <span id="preview-date" class="preview-date">June 17, 2026</span>
+                    </div>
+                    <div id="preview-text" class="preview-body-text">
+                        <!-- Short text -->
+                    </div>
+                </div>
+                
+                <!-- Tweet Customizer Panel -->
+                <div class="tweet-customizer">
+                    <label class="input-label">Generate Tweet Style:</label>
+                    <div class="tweet-presets">
+                        <button class="preset-btn active" data-style="tech">👨‍💻 Tech Summary</button>
+                        <button class="preset-btn" data-style="hype">🚀 Enthusiastic</button>
+                        <button class="preset-btn" data-style="brief">📝 Minimalist</button>
+                    </div>
+                </div>
+                
+                <!-- Tweet Editor -->
+                <div class="tweet-editor-wrapper">
+                    <div class="avatar-col">
+                        <div class="avatar-placeholder">BQ</div>
+                    </div>
+                    <div class="editor-col">
+                        <textarea id="tweet-textarea" placeholder="What's happening?" maxlength="280"></textarea>
+                        
+                        <div class="editor-footer">
+                            <!-- Character Count and Helper utilities -->
+                            <div class="char-count-container">
+                                <svg class="progress-ring" width="30" height="30">
+                                    <circle class="progress-ring__circle-bg" stroke="#334155" stroke-width="2" fill="transparent" r="10" cx="15" cy="15"/>
+                                    <circle id="char-progress" class="progress-ring__circle" stroke="#1da1f2" stroke-width="2.5" fill="transparent" r="10" cx="15" cy="15"/>
+                                </svg>
+                                <span id="char-text" class="char-text">280</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Modal Footer Actions -->
+            <div class="modal-footer">
+                <button id="btn-copy-tweet" class="btn-secondary">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy Text</span>
+                </button>
+                <button id="btn-post-tweet" class="btn-primary">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Post on X</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast-notification">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <!-- Custom Script File -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
